@@ -1,6 +1,6 @@
 {
     "name": "kikwik/easyadmin-utils-bundle",
-    "description": "Utility for easycorp/easyadmin-bundle v5.x",
+    "description": "Utility for easycorp/easyadmin-bundle v5.x: Dynamic Paginator Page Size, Dynamic index fields",
     "type": "symfony-bundle",
     "license": "MIT",
     "autoload": {
