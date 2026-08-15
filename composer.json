@@ -1,0 +1,21 @@
+{
+    "name": "kikwik/easyadmin-utils-bundle",
+    "description": "Utility for easycorp/easyadmin-bundle v5.x",
+    "type": "symfony-bundle",
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "Kikwik\\EasyAdminUtilsBundle\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Davide Scarpato",
+            "email": "davide@kikwik.it"
+        }
+    ],
+    "require": {
+        "symfony/framework-bundle": "^6.4|^7.0|^8.0",
+        "easycorp/easyadmin-bundle": "^5.0"
+    }
+}

@@ -1,0 +1,11 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+{% trans_default_domain 'KikwikEasyAdminUtilsBundle' %}
+
+{% block content_title %}{{ 'Configure'|trans }} {{ plural }}{% endblock %}
+
+{% block main %}
+    {% form_theme form 'bootstrap_5_layout.html.twig' %}
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+    {{ form_end(form) }}
+{% endblock %}
