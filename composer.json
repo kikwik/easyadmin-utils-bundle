@@ -3,6 +3,7 @@
     "description": "Utility for easycorp/easyadmin-bundle v5.x: Dynamic Paginator Page Size, Dynamic index fields",
     "type": "symfony-bundle",
     "license": "MIT",
+    "minimum-stability": "stable",
     "autoload": {
         "psr-4": {
             "Kikwik\\EasyAdminUtilsBundle\\": "src/"
