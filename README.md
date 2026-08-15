@@ -1,12 +1,13 @@
 KikwikEasyAdminUtilsBundle
 ==========================
 
-Utility for easycorp/easyadmin-bundle v5.x: Dynamic Paginator Page Size
+Utility for easycorp/easyadmin-bundle v5.x: Dynamic Paginator Page Size, Dynamic index fields
 
 Features
 --------
 
 - PaginatorPageSize can be choosen by the user per controller
+- Field shown on index page can be choosen by the user per controller
 
 Installation
 ------------
@@ -24,9 +25,10 @@ $ composer require kikwik/easyadmin-utils-bundle
 Usage
 -----
 
-Extends your EasyAdmin crud controller from `AbstractConfigurableCrudController` and call parent methods 
-in `configureCrud`, and `configureActions`.
-In case you need some services inside the controller remember to call the parent constructor with the `CrudConfiguration` parameter 
+- Extends your EasyAdmin crud controller from `AbstractConfigurableCrudController`
+- call parent methods in `configureCrud`, and `configureActions`.
+- DO NOT define `configureFields` method, instead define a `configureAvailableFields` with the same signature
+- in case you need some services inside the controller remember to call the parent constructor with the `CrudConfiguration` parameter 
 
 ```php
 namespace App\Controller\Admin;
@@ -72,6 +74,30 @@ class UserCrudController extends AbstractConfigurableCrudController
             ->add(Crud::PAGE_DETAIL, $impersonateAction)
             ->setPermission('impersonate','ROLE_ALLOWED_TO_SWITCH')
             ;
+    }
+    
+    public function configureAvailableFields(string $pageName): iterable
+    {
+        return [
+            TextField::new('email'),
+            TextField::new('plainPassword', 'Nuova Password')
+                ->onlyOnForms()
+                ->setFormType(RepeatedType::class)
+                ->setFormTypeOptions([
+                    'type' => PasswordType::class,
+                    'required' => false,
+                    'first_options' => ['label' => 'Nuova Password'],
+                    'second_options' => ['label' => 'Conferma Password'],
+                    'invalid_message' => 'Le password non coincidono.',
+                ]),
+            BooleanField::new('isEnabled'),
+            
+            IntegerField::new('loginCount')->hideOnForm(),
+            DateTimeField::new('lastLoginAt')->hideOnForm(),
+            TextField::new('lastLoginFromIp')->hideOnForm()->hideOnIndex(),
+            DateTimeField::new('previousLoginAt')->hideOnForm(),
+            TextField::new('previousFromIp')->hideOnForm()->hideOnIndex(),
+        ];
     }
 }
 ```

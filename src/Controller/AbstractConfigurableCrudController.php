@@ -6,15 +6,14 @@ use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+use EasyCorp\Bundle\EasyAdminBundle\Config\KeyValueStore;
 use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\FieldDto;
+use EasyCorp\Bundle\EasyAdminBundle\Field\FormField;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGeneratorInterface;
+use Kikwik\EasyAdminUtilsBundle\Form\CrudConfigurationFormType;
 use Kikwik\EasyAdminUtilsBundle\Service\CrudConfiguration;
-use Symfony\Component\DomCrawler\Field\FormField;
-use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
-use Symfony\Component\Form\Extension\Core\Type\IntegerType;
-use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -40,38 +39,11 @@ abstract class AbstractConfigurableCrudController extends AbstractCrudController
     {
         $controllerFqcn = $context->getCrud()->getControllerFqcn();
 
-//        $availableFields = $this->configureFields(Crud::PAGE_INDEX);
-//        $fieldChoices = [];
-//        foreach($availableFields as $field)
-//        {
-//            if(!$field instanceof FormField)
-//            {
-//                /** @var FieldDto $fieldDto */
-//                $fieldDto = $field->getAsDto();
-//                if($fieldDto->isDisplayedOn(Crud::PAGE_INDEX))
-//                {
-//                    $label = $fieldDto->getLabel() ?: $this->humanize($fieldDto->getProperty());
-//                    $fieldChoices[$label] = $fieldDto->getProperty();
-//                }
-//            }
-//        }
-        $form = $this->createFormBuilder()
-            ->add('pageSize', IntegerType::class, [
-                'label' => 'config_form.pageSize',
-                'translation_domain' => 'KikwikEasyAdminUtilsBundle',
-                'data' => $context->getCrud()->getPaginator()->getPageSize(),
-            ])
-//            ->add('indexFields', ChoiceType::class, [
-//                'label' => 'config_form.indexFields',
-//                'choices' => $fieldChoices,
-//                'multiple' => true,
-//                'expanded' => true,
-//                'translation_domain' => 'KikwikEasyAdminUtilsBundle',
-////                'data' => $user->getAdminConfigIndexFields($controllerFqcn) ?? $this->getIndexFields(),
-//            ])
-            ->add('reset', SubmitType::class,['label'=>'config_form.reset','attr' => ['class' => 'btn btn-secondary'], 'translation_domain' => 'KikwikEasyAdminUtilsBundle'])
-            ->add('save', SubmitType::class,['label'=>'config_form.save','attr' => ['class' => 'btn btn-primary'], 'translation_domain' => 'KikwikEasyAdminUtilsBundle'])
-            ->getForm();
+        $formData = $crudConfiguration->getConfigFor($controllerFqcn);
+        $form = $this->createForm(CrudConfigurationFormType::class, $formData, [
+            'crud' => $context->getCrud(),
+            'availableFields' => $this->configureFields('')
+        ]);
         $form->handleRequest($request);
         if($form->isSubmitted() && $form->isValid())
         {
@@ -100,14 +72,34 @@ abstract class AbstractConfigurableCrudController extends AbstractCrudController
         ]);
     }
 
-    private function humanize(string $input): string
+    abstract public function configureAvailableFields(string $pageName): iterable;
+
+    public function configureFields(string $pageName): iterable
     {
-        // Sostituisci i punti con " - "
-        $replaced = str_replace('.', ' - ', $input);
-        // Aggiungi spazi alle parole in camelCase
-        $spaced = preg_replace('/(?<!^)([A-Z])/', ' $1', $replaced);
-        // Converti la stringa in formato con le prime lettere maiuscole
-        return ucwords($spaced);
+        switch ($pageName) {
+            case Crud::PAGE_INDEX:
+                $indexFields = $this->crudConfiguration->getIndexFieldsFor(get_class($this));
+                if(count($indexFields) > 0)
+                {
+                    $availableFields = $this->configureAvailableFields('');
+
+                    $listFields = [];
+                    foreach($availableFields as $field)
+                    {
+                        /** @var FieldDto $fieldDto */
+                        $fieldDto = $field->getAsDto();
+                        if(in_array($fieldDto->getProperty(), $indexFields))
+                        {
+                            $listFields[$fieldDto->getProperty()] = $field;
+                            $fieldDto->setDisplayedOn(KeyValueStore::new([Crud::PAGE_INDEX => Crud::PAGE_INDEX]));
+                        }
+                    }
+                    return $listFields;
+                }
+                return $this->configureAvailableFields($pageName);
+            default:
+                return $this->configureAvailableFields($pageName);
+        }
     }
 
     public function configureActions(Actions $actions): Actions

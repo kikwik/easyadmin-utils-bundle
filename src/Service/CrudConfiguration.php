@@ -15,6 +15,19 @@ class CrudConfiguration
     {
     }
 
+
+    public function getPageSizeFor(string $controllerFqcn): ?int
+    {
+        return $this->getConfigFor($controllerFqcn)['pageSize'] ?? null;
+    }
+
+    public function getIndexFieldsFor(string $controllerFqcn): array
+    {
+        return $this->getConfigFor($controllerFqcn)['indexFields'] ?? [];
+    }
+
+
+
     public function getConfigFor(string $controllerFqcn): array
     {
         $allCconfig = $this->readAllConfig();
@@ -34,12 +47,6 @@ class CrudConfiguration
         unset($allConfig[$controllerFqcn]);
         $this->saveAllConfig($allConfig);
     }
-
-    public function getPageSizeFor(string $controllerFqcn): ?int
-    {
-        return $this->getConfigFor($controllerFqcn)['pageSize'] ?? null;
-    }
-
 
 
     private function readAllConfig(): array
