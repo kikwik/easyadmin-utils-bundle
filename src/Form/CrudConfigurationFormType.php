@@ -10,11 +10,14 @@ use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Count;
 
 class CrudConfigurationFormType extends AbstractType
 {
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $fieldChoices = [];
         $defaultFields = [];
@@ -33,6 +36,17 @@ class CrudConfigurationFormType extends AbstractType
                 }
             }
         }
+
+        $builder->addEventListener(FormEvents::PRE_SET_DATA, function (FormEvent $event) use ($defaultFields): void {
+            $data = $event->getData();
+
+            if ($data === null || $data === []) {
+                $event->setData([
+                    'indexFields' => $defaultFields,
+                ]);
+            }
+        });
+
         $builder
             ->add('pageSize', IntegerType::class, [
                 'label' => 'config_form.pageSize',
@@ -43,14 +57,19 @@ class CrudConfigurationFormType extends AbstractType
                 'choices' => $fieldChoices,
                 'multiple' => true,
                 'expanded' => true,
-                'data' => $defaultFields,
+                'constraints' => [
+                    new Count([
+                        'min' => 1,
+                        'minMessage' => 'config_form.indexFields_min_count',
+                    ]),
+                ],
             ])
             ->add('reset', SubmitType::class,['label'=>'config_form.reset','attr' => ['class' => 'btn btn-secondary']])
             ->add('save', SubmitType::class,['label'=>'config_form.save','attr' => ['class' => 'btn btn-primary']])
         ;
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
             'translation_domain' => 'KikwikEasyAdminUtilsBundle',
