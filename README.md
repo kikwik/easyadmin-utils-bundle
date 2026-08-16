@@ -1,13 +1,14 @@
 KikwikEasyAdminUtilsBundle
 ==========================
 
-Utility for easycorp/easyadmin-bundle v5.x: Dynamic Paginator Page Size, Dynamic index fields
+Utility for easycorp/easyadmin-bundle v5.x: Dynamic Paginator Page Size, Dynamic index fields, Tooltip with distance of time in words
 
 Features
 --------
 
 - PaginatorPageSize can be choosen by the user per controller
 - Field shown on index page can be choosen by the user per controller
+- Tooltip with distance of time in words
 
 Installation
 ------------
@@ -22,8 +23,8 @@ Open a command console, enter your project directory and execute:
 $ composer require kikwik/easyadmin-utils-bundle
 ```
 
-Usage
------
+Usage (PaginatorPageSize and IndexFields)
+-----------------------------------------
 
 - Extends your EasyAdmin crud controller from `AbstractConfigurableCrudController`
 - call parent methods in `configureCrud`, and `configureActions`.
@@ -98,6 +99,27 @@ class UserCrudController extends AbstractConfigurableCrudController
             DateTimeField::new('previousLoginAt')->hideOnForm(),
             TextField::new('previousFromIp')->hideOnForm()->hideOnIndex(),
         ];
+    }
+}
+```
+
+
+Usage (Tooltip with distance of time in words)
+----------------------------------------------
+
+In you dashboard controller add the `bundles/kikwikeasyadminutils/js/relative-time.js` asset:
+
+```php
+namespace App\Controller\Admin;
+
+use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
+
+class DashboardController extends AbstractDashboardController
+{
+    public function configureAssets(): Assets
+    {
+        return Assets::new()
+            ->addJsFile('bundles/kikwikeasyadminutils/js/relative-time.js');
     }
 }
 ```
