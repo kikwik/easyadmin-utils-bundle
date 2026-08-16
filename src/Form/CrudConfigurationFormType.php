@@ -13,6 +13,7 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Component\Validator\Constraints\Count;
 
 class CrudConfigurationFormType extends AbstractType
@@ -58,10 +59,7 @@ class CrudConfigurationFormType extends AbstractType
                 'multiple' => true,
                 'expanded' => true,
                 'constraints' => [
-                    new Count([
-                        'min' => 1,
-                        'minMessage' => 'config_form.indexFields_min_count',
-                    ]),
+                    new Count(min: 1),
                 ],
             ])
             ->add('reset', SubmitType::class,['label'=>'config_form.reset','attr' => ['class' => 'btn btn-secondary']])

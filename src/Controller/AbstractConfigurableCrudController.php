@@ -45,7 +45,7 @@ abstract class AbstractConfigurableCrudController extends AbstractCrudController
             'availableFields' => $this->configureFields('')
         ]);
         $form->handleRequest($request);
-        if($form->isSubmitted() && $form->isValid())
+        if($form->isSubmitted() && ($form->isValid() || $form->get('reset')->isClicked()))
         {
             if ($form->get('reset')->isClicked())
             {
