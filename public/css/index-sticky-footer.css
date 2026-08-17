@@ -1,0 +1,13 @@
+body.ea-index .list-pagination,
+body.ea-index .content-panel-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    background: linear-gradient(
+            to top,
+            var(--body-bg) 0%,
+            color-mix(in srgb, var(--body-bg) 70%, transparent) 40%,
+            transparent 100%
+    );
+    padding-top: 2rem;
+}

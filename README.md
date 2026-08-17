@@ -1,14 +1,17 @@
 KikwikEasyAdminUtilsBundle
 ==========================
 
-Utility for easycorp/easyadmin-bundle v5.x: Dynamic Paginator Page Size, Dynamic index fields, Tooltip with distance of time in words
+Utility for easycorp/easyadmin-bundle v5.x: 
+Dynamic Paginator Page Size, Dynamic index fields, Relative time, Sticky header, Sticky footer
 
 Features
 --------
 
-- PaginatorPageSize can be choosen by the user per controller
-- Field shown on index page can be choosen by the user per controller
-- Tooltip with distance of time in words
+- **Dynamic Paginator Page Size**: Paginator page size can be choosen by the user per controller
+- **Dynamic index fields**: Field shown on index page can be choosen by the user per controller
+- **Relative time**: Add a tooltip with distance of time in words
+- **Sticky header**: Table head can be stiky on top in the index pages
+- **Sticky footer**: Footer with pagination can be sticky on bottom in the index pages
 
 Installation
 ------------
@@ -23,8 +26,11 @@ Open a command console, enter your project directory and execute:
 $ composer require kikwik/easyadmin-utils-bundle
 ```
 
-Usage (PaginatorPageSize and IndexFields)
------------------------------------------
+Usage 
+------
+
+**Dynamic Paginator Page Size and Dynamic index fields**
+
 
 - Extends your EasyAdmin crud controller from `AbstractConfigurableCrudController`
 - call parent methods in `configureCrud`, and `configureActions`.
@@ -104,10 +110,9 @@ class UserCrudController extends AbstractConfigurableCrudController
 ```
 
 
-Usage (Tooltip with distance of time in words)
-----------------------------------------------
+**Relative time, Sticky header and Sticky footer**
 
-In you dashboard controller add the `bundles/kikwikeasyadminutils/js/relative-time.js` asset:
+In you dashboard controller add these assets:
 
 ```php
 namespace App\Controller\Admin;
@@ -119,7 +124,11 @@ class DashboardController extends AbstractDashboardController
     public function configureAssets(): Assets
     {
         return Assets::new()
-            ->addJsFile('bundles/kikwikeasyadminutils/js/relative-time.js');
+            ->addJsFile('bundles/kikwikeasyadminutils/js/relative-time.js')
+            ->addCssFile('bundles/kikwikeasyadminutils/css/index-sticky-header.css')
+            ->addCssFile('bundles/kikwikeasyadminutils/css/index-sticky-footer.css')
+            ;
     }
 }
 ```
+
