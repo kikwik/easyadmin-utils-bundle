@@ -16,7 +16,9 @@
         }
     ],
     "require": {
+        "doctrine/doctrine-bundle": "^2.0|^3.0",
         "symfony/framework-bundle": "^6.4|^7.0|^8.0",
+        "symfony/security-bundle": "^6.4|^7.0|^8.0",
         "easycorp/easyadmin-bundle": "^5.0"
     }
 }

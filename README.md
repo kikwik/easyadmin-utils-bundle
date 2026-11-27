@@ -9,6 +9,7 @@ Features
 
 - **Dynamic Paginator Page Size**: Paginator page size can be choosen by the user per controller
 - **Dynamic index fields**: Field shown on index page can be choosen by the user per controller
+- **Persist user configuration** User configuration can be stored in the user object
 - **Relative time**: Add a tooltip with distance of time in words
 - **Sticky header**: Table head can be stiky on top in the index pages
 - **Sticky footer**: Footer with pagination can be sticky on bottom in the index pages
@@ -207,6 +208,29 @@ class UserCrudController extends AbstractConfigurableCrudController
 }
 ```
 
+**Persist user configuration**
+
+User configuration will be stored in the session by default, but can be persisted in the user object simply making the User implements the `EasyAdminConfigurableUserInterface` (you can use the `EsayAdminConfigurableUserTrait`):
+
+
+```php
+namespace App\Entity;
+
+use App\Repository\UserRepository;
+use Doctrine\ORM\Mapping as ORM;
+use Kikwik\EasyAdminUtilsBundle\User\EasyAdminConfigurableUserInterface;
+use Kikwik\EasyAdminUtilsBundle\User\EsayAdminConfigurableUserTrait;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
+
+#[ORM\Entity(repositoryClass: UserRepository::class)]
+class User implements UserInterface, PasswordAuthenticatedUserInterface, EasyAdminConfigurableUserInterface
+{
+    use EsayAdminConfigurableUserTrait;
+
+    // ...
+}
+```
 
 **Relative time, Sticky header and Sticky footer**
 

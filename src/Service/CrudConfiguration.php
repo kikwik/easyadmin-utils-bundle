@@ -2,7 +2,9 @@
 
 namespace Kikwik\EasyAdminUtilsBundle\Service;
 
-use Symfony\Component\HttpFoundation\Request;
+use Doctrine\Persistence\ManagerRegistry;
+use Kikwik\EasyAdminUtilsBundle\User\EasyAdminConfigurableUserInterface;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 class CrudConfiguration
@@ -10,7 +12,9 @@ class CrudConfiguration
     const SESSION_KEY = 'kikwik_easyadmin_utils';
 
     public function __construct(
-        private RequestStack $requestStack
+        private readonly RequestStack $requestStack,
+        private readonly Security $security,
+        private readonly ManagerRegistry $doctrine
     )
     {
     }
@@ -51,12 +55,38 @@ class CrudConfiguration
 
     private function readAllConfig(): array
     {
-        return $this->requestStack->getSession()->get(self::SESSION_KEY, []);
+        $user = $this->security->getUser();
+        if($user && $user instanceof EasyAdminConfigurableUserInterface)
+        {
+            return $user->getEasyAdminConfiguration() ?? [];
+        }
+        else
+        {
+            return $this->requestStack->getSession()->get(self::SESSION_KEY, []);
+        }
     }
 
     private function saveAllConfig(array $value): void
     {
-        $this->requestStack->getSession()->set(self::SESSION_KEY, $value);
+        $user = $this->security->getUser();
+        if($user && $user instanceof EasyAdminConfigurableUserInterface)
+        {
+            $user->setEasyAdminConfiguration($value);
+
+            $manager = $this->doctrine->getManagerForClass($user::class);
+            if ($manager === null) {
+                throw new \LogicException(sprintf(
+                    'No Doctrine manager found for class "%s".',
+                    $user::class
+                ));
+            }
+            $manager->persist($user);
+            $manager->flush();
+        }
+        else
+        {
+            $this->requestStack->getSession()->set(self::SESSION_KEY, $value);
+        }
     }
 
 }
