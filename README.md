@@ -80,8 +80,8 @@ class UserCrudController extends AbstractConfigurableCrudController
     public function configureCrud(Crud $crud): Crud
     {
         return parent::configureCrud($crud) // this will eventually set the $crud->setPaginatorPageSize()
-        // set here your crud configuration
-        ->setEntityLabelInPlural('Utenti')
+             // set here your crud configuration
+            ->setEntityLabelInPlural('Utenti')
             ->setEntityLabelInSingular(
                 fn (?User $user, ?string $pageName) => $user ? sprintf('Utente %s', $user) : 'Utente'
             )
@@ -97,8 +97,8 @@ class UserCrudController extends AbstractConfigurableCrudController
         ;
 
         return parent::configureActions($actions) // this will add the "Configure" global action
-        // add here your custom actions
-        ->add(Crud::PAGE_INDEX, $impersonateAction)
+            // add here your custom actions
+            ->add(Crud::PAGE_INDEX, $impersonateAction)
             ->add(Crud::PAGE_DETAIL, $impersonateAction)
             ->setPermission('impersonate','ROLE_ALLOWED_TO_SWITCH')
             ;
