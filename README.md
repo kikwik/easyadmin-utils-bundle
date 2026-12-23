@@ -164,7 +164,7 @@ class UserCrudController extends AbstractConfigurableCrudController
             DateTimeField::new('lastLoginAt')->hideOnForm(),
             TextField::new('lastLoginFromIp')->hideOnForm()->hideOnIndex(),
             DateTimeField::new('previousLoginAt')->hideOnForm(),
-            TextField::new('previousFromIp')->hideOnForm()->hideOnIndex(),
+            TextField::new('previousLoginFromIp')->hideOnForm()->hideOnIndex(),
 
             FormField::addColumn('col-xl-4'),
             FormField::addFieldset('Password')->hideOnForm(),
